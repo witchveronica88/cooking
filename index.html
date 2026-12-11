@@ -19,7 +19,7 @@
     <main class="wrap" id="app"><p class="empty">불러오는 중…</p></main>
     <nav class="tab-bar" id="tabbar" aria-label="메인 메뉴"></nav>
 
-    <script src="recipes-data.js?v=12"></script>
+    <script src="recipes-data.js?v=13"></script>
     <script src="app.js?v=2"></script>
     <script>
       (function () {
@@ -96,6 +96,18 @@
             html: recipes.length ? recipes.map(recipeCard).join("") : '<p class="empty">등록된 레시피가 없습니다</p>'
           };
         });
+
+        /* 두 단에서 줄이 접히는 재료는 열었을 때 재서 한 줄을 다 쓰게 뒤로 보낸다 */
+        function fixCols(root) {
+          root.querySelectorAll(".items.cols").forEach(function (ul) {
+            Array.prototype.slice.call(ul.children).forEach(function (li) {
+              if (li.classList.contains("wide") || !li.offsetHeight) return;
+              if (li.offsetHeight > parseFloat(getComputedStyle(li).lineHeight) * 1.5) { li.classList.add("wide"); ul.appendChild(li); }
+            });
+          });
+        }
+        document.addEventListener("toggle", function (e) { if (e.target.open) fixCols(e.target); }, true);
+        window.addEventListener("resize", function () { fixCols(document); });
 
         A.start({ key: "recipes", searchLabel: "레시피 · 재료 검색", tabs: tabs, entries: entries });
       })();
